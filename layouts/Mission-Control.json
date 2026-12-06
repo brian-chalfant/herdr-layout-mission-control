@@ -1,0 +1,234 @@
+{
+  "id": "root",
+  "type": "row",
+  "theme": "Mission-Control",
+  "toast": "mission-control-toast",
+  "preview": "layouts/Mission-Control.png",
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "background": {
+    "image": "mods/mission-control-chrome/starfield.png",
+    "fit": "cover"
+  },
+  "terminal_opacity": 0.55,
+  "terminal_padding": [
+    12,
+    12
+  ],
+  "divider": {
+    "width": 1,
+    "color": "#ff6b0066"
+  },
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "size": {
+        "px": 304
+      },
+      "min": 44,
+      "max": 480,
+      "background": "#0d0d0d9e",
+      "resizable": false,
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "content": {
+            "mod": "mission-control-chrome"
+          }
+        },
+        {
+          "id": "sidebar-lists",
+          "type": "column",
+          "children": [
+            {
+              "id": "spaces",
+              "type": "block",
+              "size": {
+                "weight": 1
+              },
+              "min": 90,
+              "content": {
+                "mod": "mission-control-spaces"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "size": {
+            "px": 114
+          },
+          "content": {
+            "mod": "mission-control-chrome",
+            "props": {
+              "footer": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "resizable": false,
+      "children": [
+        {
+          "id": "command",
+          "type": "block",
+          "size": {
+            "px": 156
+          },
+          "content": {
+            "mod": "mission-control-chrome",
+            "props": {
+              "command": true,
+              "updates": false
+            }
+          }
+        },
+        {
+          "id": "tabs",
+          "type": "block",
+          "size": {
+            "px": 42
+          },
+          "window_drag": true,
+          "background": "#0d0d0d9e",
+          "content": {
+            "mod": "mission-control-tabs"
+          }
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "padding": 8,
+          "gap": 8,
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 8,
+                  "radius": 0,
+                  "background": "#00000000",
+                  "lone": true,
+                  "border": {
+                    "width": 1,
+                    "color": "#ff6b0033"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "accent"
+                  },
+                  "header": {
+                    "content": {
+                      "mod": "mission-control-pane"
+                    },
+                    "height": 30,
+                    "position": "top",
+                    "reveal": "always"
+                  }
+                }
+              }
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "hidden": true,
+              "size": {
+                "px": 368
+              },
+              "min": 280,
+              "max": 900,
+              "background": "#0d0d0de6",
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "active": "files",
+                  "children": [
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "mission-control-files"
+                      }
+                    },
+                    {
+                      "id": "changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "mission-control-changes"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "size": {
+            "px": 28
+          },
+          "background": "#0d0d0d9e",
+          "content": {
+            "mod": "mission-control-status"
+          }
+        },
+        {
+          "id": "switch-watch",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "mission-control-switch",
+            "props": {
+              "watch": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "agents-sidebar",
+      "type": "column",
+      "size": {
+        "px": 304
+      },
+      "min": 44,
+      "max": 480,
+      "background": "#0d0d0d9e",
+      "resizable": false,
+      "children": [
+        {
+          "id": "agents",
+          "type": "block",
+          "size": {
+            "weight": 1
+          },
+          "min": 90,
+          "content": {
+            "mod": "mission-control-agents"
+          }
+        }
+      ]
+    }
+  ],
+  "ui_font": "Nunito"
+}

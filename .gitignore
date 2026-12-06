@@ -1,0 +1,7 @@
+cache/
+gpui-kit.d.ts
+jsconfig.json
+__pycache__/
+*.tmp
+*.tmp.png
+*.bak*

@@ -1,0 +1,6 @@
+Nunito, static weights instanced from the variable font and subset to Latin for EVA.
+
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+License: This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
