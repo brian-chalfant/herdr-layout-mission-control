@@ -3,7 +3,7 @@
 // agent is blocked, the MOTION toggle and the palette key.
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, run, window, keys } from "herdr";
+import { spaces, agents, run, window, keys, shared, setShared, notify } from "herdr";
 import { C, MONO, motion, toggleMotion, warning, twinkle } from "./eva.js";
 
 
@@ -53,6 +53,14 @@ export default class EvaStatus extends View {
       .when(needs > 0, (el) => el.child(warning("needs-you", `${needs} NEEDS YOU`, 9.5)))
       .child(div().id("motion").px(6).text_color(motion() ? C.orange : C.dim).hover((s) => s.text_color(C.white))
         .on_click(() => toggleMotion()).child(motion() ? "MOTION ON" : "MOTION OFF"))
+      // Phone alerts through ntfy (mission-control-toast/phone.js): on unless shared "mc.phone" is false.
+      .child(div().id("phone").px(6).text_color(shared("mc.phone") !== false ? C.orange : C.dim).hover((s) => s.text_color(C.white))
+        .tooltip("Push Herdr's alerts to your phone when you're away from the keyboard")
+        .on_click(() => {
+          const on = shared("mc.phone") === false;
+          setShared("mc.phone", on);
+          if (on) notify({ title: "Phone alerts on", body: "Mission Control will push alerts here while you're away." });
+        }).child(shared("mc.phone") !== false ? "PHONE ON" : "PHONE OFF"))
       .child(div().id("palette").text_color(C.dim).hover((s) => s.text_color(C.white))
         .on_click(() => this.openPalette()).child(this.hint()));
   }

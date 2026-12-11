@@ -116,7 +116,23 @@ border `#3a3a3a`; muted `#b3b3b3`, dim `#707070`. ANSI keeps functional red, gre
   - `agents` (`sync.js` + `win.ps1` SYNC rate, subagents).
   - `spaces`, `tabs`, `pane`, `status`, `files`, `changes`, `launch` (overlay window),
     `switch` (frameless window), `toast`.
-- Shared keys: `eva.motion`, `eva.signal` (map held), `eva.agentColors`, `agents.sort`,
+- Added in 1.1.0:
+  - `agents-sidebar` is `[agents, accounts 98 (mission-control-accounts)]`. The accounts panel
+    lists `data/claude-accounts/accounts.json`, starts Claude Code with `tab.new`, opens
+    `claude-accounts` with `mod.open`, and sizes its own block with `layout.resize` (44 + 46
+    a row, up to 5). It carries copies of `eva.js` and of `claude-accounts/accounts.js`.
+  - The `files` block shows `file-explorer`, restyled (square orange-edged frame, no
+    background); the `panel` column's background is transparent. `file-editor` opens files in
+    a pane; root `link_handlers: ["editor-links"]`.
+  - Root `terminal_menu: "mission-control-menu"`: Herdr's `menu` cloned, with Copy and Paste
+    first for a terminal. Both run `pane.focus {terminal}` for the clicked terminal, then
+    `terminal.copy` / `terminal.paste`, which act on the focused one.
+  - `mission-control-toast/phone.js`: each toast's title and body are POSTed as JSON to an
+    ntfy server when `data/mission-control-toast/phone.json` holds a topic, shared `mc.phone`
+    is not false, and (Windows) `GetLastInputInfo` says a minute has passed. The status bar's
+    PHONE toggle sets `mc.phone`.
+  - `keys.json`: `ctrl-shift-a` for the accounts dialog, and the explorer's and editor's keys.
+- Shared keys: `mc.phone`, `eva.motion`, `eva.signal` (map held), `eva.agentColors`, `agents.sort`,
   `sidebar.width`, `workspace.panels`.
 - Runs: `git` (read-only), PowerShell on Windows, and `hc` (spaces). Reads
   `~/.claude/sessions/<pid>.json`, `~/.claude/projects/…`, `~/.claude/settings.json` and
@@ -131,6 +147,11 @@ border `#3a3a3a`; muted `#b3b3b3`, dim `#707070`. ANSI keeps functional red, gre
 - Herdr can't layer anything under terminals or animate the layout background, so the
   twinkle lives in the panels only.
 - Nunito has no U+25CF: the lit LED is a U+2022 bullet at 26 px, offset `left(-7)/top(-10)`.
+- A new mod folder must arrive whole: build it elsewhere and move it into `mods/` in one
+  step. Herdr docks a folder it sees before its `mod.json` into the shown layout.
+- Never put an ntfy topic in the mod: it is read from the person's own file.
+- Claude Accounts upstream is macOS and Linux only; the copy here adds Windows. Extra accounts
+  on a remote Windows machine are refused.
 - `mod.json` must stay `"place": "none"`: these mods appear only through the layout.
 - The usage panel needs something to write `~/.claude/herdr/rate-limits.json` (a Claude Code
   status line). Without it the panel has nothing to show.
@@ -143,7 +164,7 @@ border `#3a3a3a`; muted `#b3b3b3`, dim `#707070`. ANSI keeps functional red, gre
 
 ## Done when
 
-- `herdr-app check` passes for all 11 `mods/mission-control-*`.
+- `herdr-app check` passes for all 13 `mods/mission-control-*` and the four bundled mods.
 - `layout.switch {"name":"Mission-Control"}` shows black panels over the starfield, with
   SPACES on the left, AGENTS on the right and the deck across the top.
 - Starting an agent plays the launch card, adds a card on the right and a packet on the map,

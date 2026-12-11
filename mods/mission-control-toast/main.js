@@ -8,12 +8,19 @@ import { v_flex, h_flex } from "gpui-base";
 import { props, closeOverlay, run } from "herdr";
 import { C, mincho, MONO, cut, fill, blink } from "./eva.js";
 import { look, loginCommand } from "./look.js";
+import { push } from "./phone.js";
 
 const PLATE_W = 58,
   PLATE_H = 50,
   NOTCH = 9;
 
 export default class Toast extends View {
+  // Also to the phone, when the person is away (phone.js).
+  init(_props, cx) {
+    const p = props();
+    cx.spawn(async () => { await push(p); });
+  }
+
   plate(p, l) {
     const shape = cut(PLATE_W, PLATE_H, { tl: NOTCH, br: NOTCH });
     const el = v_flex()
