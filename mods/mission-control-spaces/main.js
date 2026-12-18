@@ -5,8 +5,9 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, notify } from "herdr";
 import { C, mincho, MONO, cut, fill, line, badge, warning, unzoom, twinkle } from "./eva.js";
+import { remoteFor, openRemote } from "./remote.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -28,6 +29,8 @@ function place(s, ps) {
 }
 const rowHeight = ({ tree }) => (tree ? 30 : 50);
 const RAIL_CELL = 32;
+// A machine's header: its name on an orange slanted slab, as on the focused pane's header.
+const HEAD_H = 28, SLANT = 16;
 // A space's name and its git tail never shrink below this, so a short one ("api")
 // stays readable instead of turning into an ellipsis next to a long branch.
 const SIDE_MIN = 48;
@@ -395,9 +398,19 @@ export default class Spaces extends View {
       const rebuilt = this.rebuilt(machine) || !!repair;
       const login = machine?.state === "needs_login" ? `hc machine login ${m}` : null;
       const folded = this.folded.has(m);
-      const icon = svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(13).flex_none();
+      const remoteDesktop = remoteFor(m);
+      const icon = svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(collapsed ? 13 : 14).flex_none();
+      // Narrower when a rebuilt machine's Connect needs the room beside it.
+      const slab = Math.round((this.width - 16) * (rebuilt ? 0.5 : 0.64));
       const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
-      const head = h_flex().id(`machine-${m ?? "local"}`).h(26).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().text_size(11).text_color(t.dim)
+      const head = h_flex().id(`machine-${m ?? "local"}`).h(collapsed ? 26 : HEAD_H).flex_none().gap(7).items_center().text_size(11).text_color(collapsed ? t.dim : C.muted)
+        .when(!collapsed, el => el.relative().pr(8).mb(4).when(Boolean(m), el => el.mt(12))
+          .child(fill([[0, 0], [slab, 0], [slab - SLANT, HEAD_H], [0, HEAD_H]], C.orange))
+          .child(h_flex().relative().w(slab - SLANT).h(HEAD_H).flex_none().min_w(0).pl(10).pr(2).gap(8).items_center().text_color(C.ink)
+            .child(icon)
+            .child(div().flex_1().min_w(0).truncate().font_family(mincho()).font_weight(800).text_size(14)
+              .child((m ?? "This computer").toUpperCase())))
+          .child(div().flex_1()))
         .when(collapsed, el => el.mt(4).w(RAIL_CELL).justify_center().rounded(6).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : "This computer"))
         .cursor_pointer().hover(s => s.bg(t.hover))
         .on_click((_e, cx) => {
@@ -406,21 +419,32 @@ export default class Spaces extends View {
           localStorage.setItem("machines.folded", JSON.stringify([...this.folded]));
           cx.notify();
         })
+        // Right-click: this machine's remote desktop (off, RDP or VNC).
+        .when(Boolean(m), el => el.on_mouse_down("right", (_e, cx) => {
+          cx.stop_propagation();
+          openOverlay({ mod: "mission-control-remote", kind: "dialog", width: 420, props: { machine: m } });
+        }))
         .when(machine?.keeps_running_after_logout === false, el => el.child(div().id(`machine-logout-${m}`)
           .flex_none().text_color(t.blocked).tooltip("Agents stop when you disconnect. Click for the fix.")
           .on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "machine-add", kind: "dialog", width: 560 }); }).child("⚠")))
-        .when(!collapsed, el => el.child(icon))
         .when(collapsed, el => el.child(div().relative().flex_none().child(icon).when(Boolean(m), el => el.child(badge))))
-        .when(!collapsed, el => el.child(div().flex_1().truncate().child(m ?? "This computer"))
+        .when(!collapsed, el => el
           .when(!connected && !rebuilt && !login, el => el.child(div().flex_none().child((machine?.state ?? "asleep").replace(/_/g, " "))))
-          .when(rebuilt, el => el.child(h_flex().flex_none().gap(3).items_center()
-            .child(div().max_w(140).truncate().child(repair?.error || "rebuilt ·"))
+          .when(rebuilt, el => el.child(h_flex().min_w(0).gap(3).items_center()
+            .child(div().min_w(0).max_w(140).truncate().child(repair?.error || "rebuilt ·"))
             .child(div().id(`machine-connect-${m}`).text_color(repair?.error ? t.blocked : t.muted)
               .hover(s => s.text_color(t.foreground))
               .tooltip(repair?.error || "This machine was rebuilt or replaced. Click to connect to the new one.")
               .on_click((_e, cx) => { cx.stop_propagation(); this.reconnect(machine, cx); })
               .child(repair?.busy ? "Connecting…" : "Connect"))))
-          .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .when(Boolean(remoteDesktop), el => el.child(div().id(`machine-remote-${m}`).flex_none().px(5).border(1).border_color(C.orange)
+            .text_size(10).font_weight(800).text_color(C.orange).hover(s => s.bg(C.orange).text_color(C.ink))
+            .tooltip(`Open ${remoteDesktop?.kind.toUpperCase()} to ${remoteDesktop?.host}. Right-click to change.`)
+            .on_click((_e, cx) => {
+              cx.stop_propagation();
+              openRemote(remoteDesktop).catch(e => notify({ title: `Remote desktop: ${m}`, body: String(e?.message ?? e), level: "warning" }));
+            }).child(remoteDesktop?.kind.toUpperCase() ?? "")))
+          .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).text_size(14).text_color(C.orange).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
             .on_click((_e, cx) => { cx.stop_propagation(); run("space.new", { machine: m ?? "" }); }).child("+")))
           .child(div().size(6).rounded(3).flex_none().bg(connected ? t.ansi2 : t.dim))
           .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none()));

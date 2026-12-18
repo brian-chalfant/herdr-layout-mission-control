@@ -132,7 +132,10 @@ border `#3a3a3a`; muted `#b3b3b3`, dim `#707070`. ANSI keeps functional red, gre
     is not false, and (Windows) `GetLastInputInfo` says a minute has passed. The status bar's
     PHONE toggle sets `mc.phone`.
   - `keys.json`: `ctrl-shift-a` for the accounts dialog, and the explorer's and editor's keys.
-- Shared keys: `mc.phone`, `eva.motion`, `eva.signal` (map held), `eva.agentColors`, `agents.sort`,
+- Remote desktop: right-click a machine's header in `spaces` to open `mission-control-remote`
+  (Off / RDP / VNC, address, port), kept in shared `mc.remote`. The header then shows a button
+  that starts `mstsc` or TightVNC Viewer (Windows only). `remote.js` is the same in both mods.
+- Shared keys: `mc.phone`, `mc.remote`, `eva.motion`, `eva.signal` (map held), `eva.agentColors`, `agents.sort`,
   `sidebar.width`, `workspace.panels`.
 - Runs: `git` (read-only), PowerShell on Windows, and `hc` (spaces). Reads
   `~/.claude/sessions/<pid>.json`, `~/.claude/projects/…`, `~/.claude/settings.json` and
