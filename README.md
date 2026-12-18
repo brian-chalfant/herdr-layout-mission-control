@@ -61,7 +61,10 @@ Windows only, and no button shows until you set one up:
 
 1. Right-click the machine's orange header and choose RDP or VNC.
 2. Check the address (it starts from your ssh config) and, if it isn't the usual one, the port.
-3. Save, then click the button. The session opens in its own window.
+3. Save, then click the button. The session opens in its own window, with a tab in Herdr to
+   control it: Show window, Full screen, Minimize and Disconnect, or Connect once it has closed.
+
+Closing the tab leaves the session running; the machine's button brings both back.
 
 RDP uses Windows' own Remote Desktop. VNC needs [TightVNC](https://www.tightvnc.com) Viewer in
 its default folder, `C:\Program Files\TightVNC`. The other machine must already accept RDP or
@@ -89,7 +92,8 @@ minute away from the keyboard and mouse; elsewhere, always.
   SYNC rate, and `~/.claude/herdr/rate-limits.json` for the usage panel. That last file has
   to be written by your Claude Code status line; without it the usage panel stays empty.
 - The remote desktop dialog runs `ssh -G` to look up a machine's address, and keeps your choices
-  in Herdr's `shared.json`. Its button starts `mstsc` or TightVNC Viewer through PowerShell.
+  in Herdr's `shared.json`. Its button starts `mstsc` or TightVNC Viewer through PowerShell, and
+  the session tab shows, resizes or ends only the viewer it started.
 - The daily update check to GitHub is off (`"updates": false` in the layout).
 - Claude Accounts reads `~/.claude.json` and each `~/.claude-*/.claude.json` for the account
   email, makes `~/.claude-<name>` folders and launchers under `data/claude-accounts/`, and

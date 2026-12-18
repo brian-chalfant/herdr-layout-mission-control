@@ -134,8 +134,11 @@ border `#3a3a3a`; muted `#b3b3b3`, dim `#707070`. ANSI keeps functional red, gre
   - `keys.json`: `ctrl-shift-a` for the accounts dialog, and the explorer's and editor's keys.
 - Remote desktop: right-click a machine's header in `spaces` to open `mission-control-remote`
   (Off / RDP / VNC, address, port), kept in shared `mc.remote`. The header then shows a button
-  that starts `mstsc` or TightVNC Viewer (Windows only). `remote.js` is the same in both mods.
-- Shared keys: `mc.phone`, `mc.remote`, `eva.motion`, `eva.signal` (map held), `eva.agentColors`, `agents.sort`,
+  that starts `mstsc` or TightVNC Viewer (Windows only). It also opens a tab,
+  `mission-control-session`, whose buttons control that viewer's window through `window.ps1` (UI
+  Automation, no compiled code); the viewer's process id and start time are in shared `mc.sessions`.
+  `remote.js` is the same in all three mods.
+- Shared keys: `mc.phone`, `mc.remote`, `mc.sessions`, `eva.motion`, `eva.signal` (map held), `eva.agentColors`, `agents.sort`,
   `sidebar.width`, `workspace.panels`.
 - Runs: `git` (read-only), PowerShell on Windows, and `hc` (spaces). Reads
   `~/.claude/sessions/<pid>.json`, `~/.claude/projects/…`, `~/.claude/settings.json` and

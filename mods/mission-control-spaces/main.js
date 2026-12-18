@@ -7,7 +7,7 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, notify } from "herdr";
 import { C, mincho, MONO, cut, fill, line, badge, warning, unzoom, twinkle } from "./eva.js";
-import { remoteFor, openRemote } from "./remote.js";
+import { remoteFor, openSession, showTab } from "./remote.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -442,7 +442,7 @@ export default class Spaces extends View {
             .tooltip(`Open ${remoteDesktop?.kind.toUpperCase()} to ${remoteDesktop?.host}. Right-click to change.`)
             .on_click((_e, cx) => {
               cx.stop_propagation();
-              openRemote(remoteDesktop).catch(e => notify({ title: `Remote desktop: ${m}`, body: String(e?.message ?? e), level: "warning" }));
+              openSession(m).then(() => showTab(m, remoteDesktop.kind)).catch(e => notify({ title: `Remote desktop: ${m}`, body: String(e?.message ?? e), level: "warning" }));
             }).child(remoteDesktop?.kind.toUpperCase() ?? "")))
           .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).text_size(14).text_color(C.orange).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
             .on_click((_e, cx) => { cx.stop_propagation(); run("space.new", { machine: m ?? "" }); }).child("+")))
